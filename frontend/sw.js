@@ -1,4 +1,4 @@
-const CACHE_NAME = "agroaid-v4";
+const CACHE_NAME = "agroaid-v5";
 
 // Shell minimo para abrir la app sin conexion.
 const STATIC_ASSETS = [
