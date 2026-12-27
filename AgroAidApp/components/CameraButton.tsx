@@ -5,10 +5,11 @@ import { colors } from '@/constants/colors';
 import { analizarEtiqueta, type ImagenConsultaResult } from '@/services/imagen';
 type Props = {
   disabled?: boolean;
+  loteId?: number | null;
   onResult: (result: ImagenConsultaResult) => void;
   onError?: (message: string) => void;
 };
-export function CameraButton({ disabled, onResult, onError }: Props) {
+export function CameraButton({ disabled, loteId, onResult, onError }: Props) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   async function handlePress() {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -33,7 +34,8 @@ export function CameraButton({ disabled, onResult, onError }: Props) {
     try {
       const analysis = await analizarEtiqueta(
         asset.uri,
-        asset.mimeType ?? 'image/jpeg'
+        asset.mimeType ?? 'image/jpeg',
+        loteId
       );
       onResult(analysis);
     } catch (err) {

@@ -27,10 +27,15 @@ export type ImagenConsultaResult = {
  */
 export async function analizarEtiqueta(
   imageUri: string,
-  mimeType = 'image/jpeg'
+  mimeType = 'image/jpeg',
+  loteId?: number | null
 ): Promise<ImagenConsultaResult> {
   const formData = new FormData();
   const filename = imageUri.split('/').pop() ?? 'etiqueta.jpg';
+
+  if (loteId) {
+    formData.append('lote_id', String(loteId));
+  }
 
   formData.append('file', {
     uri: imageUri,

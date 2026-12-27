@@ -25,9 +25,9 @@ export type ConsultaResponse = {
 
 export type IniciarConsultaPayload = {
   consulta_inicial: string;
-  tenant_slug?: string;
   lat?: number;
   lon?: number;
+  lote_id?: number;
   umbral_confianza?: number;
   max_iteraciones?: number;
 };
@@ -36,7 +36,6 @@ export function iniciarConsulta(payload: IniciarConsultaPayload) {
   return apiFetch<ConsultaResponse>('/api/consulta', {
     method: 'POST',
     body: JSON.stringify({
-      tenant_slug: 'default',
       umbral_confianza: 80,
       max_iteraciones: 5,
       ...payload

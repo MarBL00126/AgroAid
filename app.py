@@ -64,6 +64,7 @@ from routers.consultas import router as consultas_router
 from routers.dashboard import router as dashboard_router
 from routers.imagen import router as imagen_router
 from routers.keys import router as keys_router
+from routers.lotes import router as lotes_router
 from routers.mapa import router as mapa_router
 from routers.prevuelo import router as prevuelo_router
 from routers.recetas import router as recetas_router
@@ -170,6 +171,7 @@ app.include_router(risk_router)
 app.include_router(dashboard_router)
 app.include_router(senasa_router)
 app.include_router(mapa_router)
+app.include_router(lotes_router)
 app.include_router(prevuelo_router)
 app.include_router(recetas_router)
 
@@ -248,6 +250,11 @@ def _frontend_page(filename: str, media_type: str | None = None):
 @app.get("/mapa")
 async def mapa_page():
     return _frontend_page("mapa.html")
+
+
+@app.get("/lotes")
+async def lotes_page():
+    return _frontend_page("lotes.html")
 
 
 @app.get("/recetas")

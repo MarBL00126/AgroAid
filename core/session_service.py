@@ -70,6 +70,10 @@ class SessionState:
     # Identificador de la sesión de invitado que creó la consulta (None si fue un usuario registrado)
     owner: Optional[str] = None
 
+    # Lote asociado y calidad de su dato NDVI (alimenta la regla de confianza)
+    lote_id: Optional[int] = None
+    ndvi_ctx: Optional[dict] = None
+
 # ── Persistencia de la sesión ─────────────────────────────────────────────────
 
 def descartar_session_state(consulta_id: int) -> None:

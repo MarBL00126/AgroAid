@@ -34,9 +34,15 @@ from core.consulta_repo import (
     guardar_respuesta,
     registrar_auditoria,
 )
-from core.deps import require_any
+from core.deps import (
+    get_tenant_id_from_user,
+    get_user_id_from_user,
+    require_any,
+)
 from core.domain_rules import DEFAULT_EVAL, normalize_eval
 from core.limiter import limiter
+from core.lotes_repo import get_lote
+from core.ndvi_service import format_lote_context, get_ndvi_response
 from core.pdf_service import build_pdf_bytes
 from core.session_service import (
     SessionState,
@@ -88,6 +94,7 @@ class ConsultaRequest(BaseModel):
 
     lon: float | None = Field(default=None, ge=-180, le=180)
 
+    lote_id: int | None = Field(default=None, ge=1)
 
 class RespuestaRequest(BaseModel):
 
@@ -167,6 +174,33 @@ async def iniciar_consulta(
             "tenant_slug no coincide con el tenant del usuario.",
         )
 
+    lote = None
+
+    if req.lote_id is not None:
+
+        user_id = get_user_id_from_user(current_user)
+
+        if user_id is None:
+
+            raise HTTPException(
+                403,
+                "Los lotes requieren una cuenta registrada.",
+            )
+
+        lote = await asyncio.to_thread(
+            get_lote,
+            req.lote_id,
+            get_tenant_id_from_user(current_user),
+            user_id,
+        )
+
+        if lote is None:
+
+            raise HTTPException(
+                404,
+                f"Lote {req.lote_id} no encontrado.",
+            )
+
     consulta_id = await asyncio.to_thread(
         crear_consulta,
         req.consulta_inicial,
@@ -209,6 +243,30 @@ async def iniciar_consulta(
             logger.warning(
                 "No se pudo obtener el clima | consulta=%s: %s",
                 consulta_id,
+                exc,
+            )
+
+    if lote is not None:
+
+        try:
+
+            ndvi_data = await get_ndvi_response(lote)
+
+            bloque, session.ndvi_ctx = format_lote_context(
+                lote,
+                ndvi_data,
+            )
+
+            session.lote_id = lote["id"]
+
+            session.historial_consulta.append(bloque)
+
+        except Exception as exc:
+
+            logger.warning(
+                "No se pudo obtener el NDVI | consulta=%s lote=%s: %s",
+                consulta_id,
+                lote["id"],
                 exc,
             )
 

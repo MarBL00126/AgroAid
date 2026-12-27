@@ -119,11 +119,42 @@ The downloaded report includes:
 - Final evaluation.
 - Evidence verification and sources.
 
+## Field Plots and Satellite NDVI
+
+Registered users can save field plots (`lotes`) and add their satellite vegetation index to a consultation. NDVI is computed from Sentinel-2 L2A (Microsoft Planetary Computer, STAC); no API key is needed. Guests and API keys cannot own plots.
+
+- Web: `/lotes` draws a polygon or imports GeoJSON/KML; the chat (`/`) has a plot selector. Expo: the Consulta tab lists the plots and shows the NDVI card.
+- Endpoints (all require a registered user; a plot owned by someone else returns 404):
+  - `POST /api/lotes`, `GET /api/lotes`, `GET /api/lotes/{id}`, `DELETE /api/lotes/{id}`
+  - `GET /api/lotes/{id}/ndvi` returns the cached value, trend vs 15 days, cloudiness, series and `estado` (`ok`, `actualizando`, `sin_imagen_limpia`, `error_fuente`). Missing data is computed in the background, so poll while `estado` is `actualizando`.
+  - `POST /api/lotes/{id}/ndvi/refresh` forces an update (rate limited by `RATE_LIMIT_NDVI_REFRESH`).
+- `POST /api/consulta` (and the voice and image consultations) accept an optional `lote_id`. The NDVI is added to the prompt as an `[ESTADO DEL LOTE]` block. If the image is older than 10 days, mostly cloudy or missing, confidence is capped at 85 and "Imagen satelital reciente del lote" is added to the missing information.
+- NDVI measures vigor, not the cause of a problem. Results are cached in `ndvi_diario`; the first calculation of a plot takes about 20 seconds.
+- Needs the geospatial dependencies in `requirements.txt` (`rasterio`, `odc-stac`, `pystac-client`, ...). If `PROJ_LIB` or `GDAL_DATA` point to a PostgreSQL/PostGIS install, `core/ndvi.py` switches them to the data bundled with the `rasterio` wheel.
+- The in-process refresh bookkeeping assumes a single worker.
+
 ## PostgreSQL Notes
 
 PostgreSQL is optional for local demos. If the database is unavailable, the app can run in in-memory fallback mode.
 
 Use PostgreSQL when you want to persist consultations, responses, audits, final evaluations, and metrics.
+
+## Fine-tuning dataset preparation
+
+Create an anonymized JSONL dataset only from completed, non-abstained sessions
+whose evidence verification is explicitly supported:
+
+```bash
+python scripts/dataset_prep.py --dry-run
+python scripts/dataset_prep.py --output-dir data/datasets --seed 42
+```
+
+The first command reports the eligible examples by `nivel_riesgo`; the second
+creates `train.jsonl`, `validation.jsonl`, and `test.jsonl` with a deterministic
+80/10/10 stratified split. The test file is frozen after this export and should
+not be used during tuning. The exporter removes e-mail addresses, telephone
+numbers, coordinate pairs, and field names from input and evaluation text. Its
+output directory is gitignored because it contains derived producer data.
 
 ## Security Notes
 

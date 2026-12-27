@@ -35,10 +35,15 @@ export async function transcribirAudio(
  */
 export async function vozConsulta(
   audioUri: string,
-  mimeType = 'audio/m4a'
+  mimeType = 'audio/m4a',
+  loteId?: number | null
 ): Promise<ConsultaResponse> {
   const formData = new FormData();
   const filename = audioUri.split('/').pop() ?? 'audio.m4a';
+
+  if (loteId) {
+    formData.append('lote_id', String(loteId));
+  }
 
   formData.append('file', {
     uri: audioUri,

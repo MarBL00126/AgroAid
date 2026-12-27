@@ -160,15 +160,6 @@
       cursor: pointer;
     }
 
-    @media (min-width: 48rem) {
-      .mobile-menu {
-        display: flex !important;
-      }
-
-      .menu-button {
-        display: none;
-      }
-    }
   </style>
 
 </head>
@@ -253,6 +244,13 @@
     class="touch-target flex items-center px-3 rounded-xl hover:bg-white/10 text-sm font-medium"
   >
     🗺️ Mapa
+  </a>
+
+  <a
+    href="/lotes"
+    class="touch-target flex items-center px-3 rounded-xl hover:bg-white/10 text-sm font-medium"
+  >
+    🌾 Lotes
   </a>
 
   <a
@@ -362,6 +360,28 @@
 
 </div>
 
+
+<!-- LOTE (opcional): suma el NDVI satelital al contexto de la consulta -->
+<div id="lote-box" class="hidden mb-3">
+  <label
+    for="lote-select"
+    class="text-sm font-medium"
+    style="color: var(--color-text);"
+  >
+    Lote (opcional)
+  </label>
+  <select
+    id="lote-select"
+    class="w-full rounded-xl border p-3 mt-1 outline-none"
+    style="border-color: var(--color-border); color: var(--color-text); background: var(--color-surface);"
+  >
+    <option value="">Sin lote</option>
+  </select>
+  <p id="lote-hint" class="text-xs mt-1" style="color: var(--color-muted);"></p>
+</div>
+<p id="lote-login" class="hidden text-xs mb-3" style="color: var(--color-muted);">
+  🌾 <a href="/lotes" class="underline">Iniciá sesión y cargá tus lotes</a> para sumar el NDVI satelital a la consulta.
+</p>
 
 <!-- INPUT -->
 <textarea
@@ -806,6 +826,20 @@ menuBtn.addEventListener("click", () => {
 
 });
 
+
+function closeMenu() {
+  mobileMenu.classList.remove("open");
+  menuBtn.setAttribute("aria-expanded", "false");
+  menuBtn.textContent = "☰";
+}
+
+document.addEventListener("click", (e) => {
+  if (!mobileMenu.contains(e.target) && !menuBtn.contains(e.target)) closeMenu();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeMenu();
+});
 
 document.querySelectorAll("#mobile-menu a").forEach(link => {
 
@@ -1487,7 +1521,8 @@ const res = await authFetch(
     },
     body: JSON.stringify({
       consulta_inicial: texto,
-      ...(userLocation ? { lat: userLocation.lat, lon: userLocation.lon } : {})
+      ...(userLocation ? { lat: userLocation.lat, lon: userLocation.lon } : {}),
+      ...(loteActivo() ? { lote_id: loteActivo() } : {})
     })
   }
 );
@@ -1820,6 +1855,8 @@ try {
       const fd =
         new FormData();
 
+      if (loteActivo()) fd.append("lote_id", loteActivo());
+
       fd.append(
         "file",
         blob,
@@ -1958,6 +1995,8 @@ async e => {
   const fd =
     new FormData();
 
+  if (loteActivo()) fd.append("lote_id", loteActivo());
+
   fd.append(
     "file",
     file
@@ -2045,12 +2084,98 @@ async e => {
 );
 
 /* ============================================================
+LOTE ACTIVO (NDVI satelital en la consulta)
+============================================================ */
+
+const LOTE_KEY = "lote_activo";
+
+function loteActivo() {
+  const value = Number(document.getElementById("lote-select").value);
+  return value > 0 ? value : null;
+}
+
+function sesionRegistrada() {
+  const token = localStorage.getItem("access_token");
+  if (!tokenValid(token)) return false;
+  try {
+    const payload = JSON.parse(
+      atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))
+    );
+    return payload.guest !== true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function mostrarNdviDelLote() {
+  const hint = document.getElementById("lote-hint");
+  const id = loteActivo();
+  localStorage.setItem(LOTE_KEY, id || "");
+  hint.textContent = "";
+  if (!id) return;
+  hint.textContent = "Consultando NDVI del lote…";
+  try {
+    const res = await authFetch(`${API}/api/lotes/${id}/ndvi`);
+    if (!res.ok || id !== loteActivo()) return;
+    const d = await res.json();
+    if (d.valor == null) {
+      hint.textContent = d.estado === "actualizando"
+        ? "Calculando el NDVI del lote; la consulta usará el dato cuando esté disponible."
+        : "Sin imagen satelital limpia reciente de este lote.";
+      return;
+    }
+    const [, m, dia] = d.fecha.split("-");
+    hint.textContent =
+      `NDVI ${d.valor.toFixed(2)} (${dia}/${m}) · ${d.interpretacion}` +
+      (d.desactualizado ? " · dato de más de 10 días" : "");
+  } catch (_) {
+    hint.textContent = "";
+  }
+}
+
+async function cargarLotes() {
+  const box = document.getElementById("lote-box");
+  const login = document.getElementById("lote-login");
+  if (!sesionRegistrada()) {
+    login.classList.remove("hidden");
+    return;
+  }
+  try {
+    const res = await authFetch(`${API}/api/lotes`);
+    if (!res.ok) return;
+    const lotes = await res.json();
+    if (!lotes.length) {
+      login.classList.remove("hidden");
+      return;
+    }
+    const select = document.getElementById("lote-select");
+    lotes.forEach((lote) => {
+      const option = document.createElement("option");
+      option.value = lote.id;
+      option.textContent = `${lote.nombre} (${Number(lote.area_ha).toFixed(0)} ha${lote.cultivo ? ", " + lote.cultivo : ""})`;
+      select.appendChild(option);
+    });
+    const wanted =
+      new URLSearchParams(window.location.search).get("lote") ||
+      localStorage.getItem(LOTE_KEY);
+    if (wanted && lotes.some((l) => String(l.id) === String(wanted))) {
+      select.value = wanted;
+    }
+    select.addEventListener("change", mostrarNdviDelLote);
+    box.classList.remove("hidden");
+    mostrarNdviDelLote();
+  } catch (_) {
+    /* sin lotes: la consulta funciona igual */
+  }
+}
+
+/* ============================================================
 INICIO
 ============================================================ */
 
 loadBranding();
 loadPublicConfig();
-ensureAuth().catch(() => {});
+ensureAuth().then(cargarLotes).catch(() => {});
 
 </script>
 

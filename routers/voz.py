@@ -3,7 +3,7 @@ import asyncio
 import os
 import tempfile
 import pathlib
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from google import genai
 from google.genai import types
 from core.config import GEMINI_MODEL, RATE_LIMIT_MULTIMEDIA
@@ -63,6 +63,7 @@ async def transcribir(
 async def voz_consulta(
     request: Request,
     file: UploadFile = File(...),
+    lote_id: int | None = Form(default=None, ge=1),
     current_user: dict = Depends(require_any),
 ):
     audio_bytes = await file.read()
@@ -79,5 +80,6 @@ async def voz_consulta(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="El audio es demasiado corto para generar una consulta")
     req = ConsultaRequest(
         consulta_inicial=text,
+        lote_id=lote_id,
     )
     return await iniciar_consulta(req, current_user)

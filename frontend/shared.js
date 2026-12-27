@@ -88,6 +88,7 @@
   const LINKS = [
     ["chat", "/", "\u{1F4AC} Chat"],
     ["mapa", "/mapa", "\u{1F5FA}\uFE0F Mapa"],
+    ["lotes", "/lotes", "\u{1F33E} Lotes"],
     ["prevuelo", "/prevuelo", "\u2708\uFE0F Pre-vuelo"],
     ["recetas", "/recetas", "\u{1F4C4} Recetas"],
     ["admin", "/admin.html", "\u2699\uFE0F Admin"],

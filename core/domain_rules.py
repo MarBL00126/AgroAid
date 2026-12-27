@@ -652,6 +652,26 @@ def filter_followup_questions(
     return filtered
 
 
+NDVI_LOW_QUALITY_CONFIDENCE_CAP = 85
+
+NDVI_LOW_QUALITY_MIN_VALID_PCT = 0.7
+
+NDVI_MISSING_INFO = "Imagen satelital reciente del lote"
+
+
+def ndvi_low_quality(ndvi_ctx: Optional[dict]) -> bool:
+    """True si el NDVI del lote (más de 10 días, con nubes o ausente) no respalda el análisis."""
+
+    if not ndvi_ctx:
+        return False
+
+    return (
+        not ndvi_ctx.get("disponible", True)
+        or bool(ndvi_ctx.get("stale"))
+        or ndvi_ctx.get("valid_pct", 1.0) < NDVI_LOW_QUALITY_MIN_VALID_PCT
+    )
+
+
 def normalize_eval(
     ev: dict,
     history_text: str,
@@ -764,6 +784,21 @@ def normalize_eval(
         ev["riesgos_detectados"] = [
             "Riesgo agricola no caracterizado completamente"
         ]
+
+    # Dato satelital viejo, con nubes o ausente: no respalda una confianza alta
+    if session is not None and ndvi_low_quality(session.ndvi_ctx):
+
+        ev["confianza"] = min(
+            ev["confianza"],
+            NDVI_LOW_QUALITY_CONFIDENCE_CAP,
+        )
+
+        if not any(
+            NDVI_MISSING_INFO.lower() in str(item).lower()
+            for item in ev["informacion_faltante"]
+        ):
+
+            ev["informacion_faltante"].append(NDVI_MISSING_INFO)
 
     if (
         ev["nivel_riesgo"] in {"ALTO", "CRITICO"}

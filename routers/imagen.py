@@ -1,7 +1,7 @@
 from __future__ import annotations
 import asyncio
 import os
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from google import genai
 from google.genai import types
 from core.config import GEMINI_MODEL, RATE_LIMIT_MULTIMEDIA
@@ -38,6 +38,7 @@ def _get_client():
 async def consulta_imagen(
     request: Request,
     file: UploadFile = File(...),
+    lote_id: int | None = Form(default=None, ge=1),
     current_user: dict = Depends(require_any),):
     mime=(file.content_type or "image/jpeg").lower()
     if mime not in SUPPORTED_MINE:
@@ -78,6 +79,7 @@ async def consulta_imagen(
     consulta_texto = consulta_texto[:CONSULTA_MAX_CHARS]
     req = ConsultaRequest(
         consulta_inicial=consulta_texto,
+        lote_id=lote_id,
     )
     evaluacion = await iniciar_consulta(req, current_user)
     return {

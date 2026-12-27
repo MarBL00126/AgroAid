@@ -6,10 +6,11 @@ import type { ConsultaResponse } from '@/services/consultas';
 import { vozConsulta } from '@/services/voz';
 type Props = {
     disabled?: boolean;
+  loteId?: number | null;
   onResult: (consulta: ConsultaResponse) => void;
   onError?: (message: string) => void;
 };
-export function MicButton({ disabled, onResult, onError }: Props) {
+export function MicButton({ disabled, loteId, onResult, onError }: Props) {
   const [recording, setRecording] = useState<Audio.Recording | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   async function startRecording() {
@@ -40,7 +41,7 @@ export function MicButton({ disabled, onResult, onError }: Props) {
         onError?.('No se pudo leer el audio grabado.');
         return;
       }
-      const consulta = await vozConsulta(uri, 'audio/m4a');
+      const consulta = await vozConsulta(uri, 'audio/m4a', loteId);
       onResult(consulta);
     } catch (err) {
       onError?.(

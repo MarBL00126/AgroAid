@@ -11,11 +11,14 @@ import {
 import { CameraButton } from '@/components/CameraButton';
 import { ConsultaCard } from '@/components/ConsultaCard';
 import { LoadingOverlay } from '@/components/LoadingOverlay';
+import { LoteSelector } from '@/components/LoteSelector';
 import { MicButton } from '@/components/MicButton';
+import { NdviCard } from '@/components/NdviCard';
 import { RespuestaInput } from '@/components/RespuestaInput';
 import { colors } from '@/constants/colors';
 import { useConsulta } from '@/hooks/useConsulta';
 import { useLocation } from '@/hooks/useLocation';
+import { useLotes } from '@/hooks/useLotes';
 import type { ImagenConsultaResult } from '@/services/imagen';
 import type { ConsultaResponse } from '@/services/consultas';
 
@@ -31,6 +34,16 @@ export default function ConsultaTab() {
     isLoading: isLocating,
     requestLocation
   } = useLocation();
+  const {
+    lotes,
+    loteId,
+    lote,
+    ndvi,
+    ndviError,
+    isLoadingNdvi,
+    selectLote,
+    refresh: refreshNdvi
+  } = useLotes();
 
   async function handleIniciar() {
     if (!texto.trim()) {
@@ -40,7 +53,8 @@ export default function ConsultaTab() {
     await iniciar({
       consulta_inicial: texto.trim(),
       lat: coords?.lat,
-      lon: coords?.lon
+      lon: coords?.lon,
+      lote_id: loteId ?? undefined
     });
   }
 
@@ -73,6 +87,20 @@ export default function ConsultaTab() {
 
         {!consulta ? (
           <View style={styles.startPanel}>
+            <LoteSelector
+              lotes={lotes}
+              onSelect={selectLote}
+              selectedId={loteId}
+            />
+            {lote ? (
+              <NdviCard
+                error={ndviError}
+                isLoading={isLoadingNdvi}
+                lote={lote}
+                ndvi={ndvi}
+                onRefresh={refreshNdvi}
+              />
+            ) : null}
             <TextInput
               multiline
               onChangeText={setTexto}
@@ -84,11 +112,13 @@ export default function ConsultaTab() {
             <View style={styles.mediaRow}>
               <MicButton
                 disabled={isLoading}
+                loteId={loteId}
                 onError={handleMediaError}
                 onResult={handleVozResult}
               />
               <CameraButton
                 disabled={isLoading}
+                loteId={loteId}
                 onError={handleMediaError}
                 onResult={handleImagenResult}
               />

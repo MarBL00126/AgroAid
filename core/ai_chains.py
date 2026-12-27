@@ -70,6 +70,18 @@ HISTORIAL DE LA CONSULTA:
 
 {agro_history}
 
+USO DEL ESTADO DEL LOTE (si el historial incluye un bloque [ESTADO DEL LOTE]):
+
+- Es un dato satelital (NDVI de Sentinel-2) del lote del productor: usalo como contexto y cita el valor y la fecha cuando aporte al analisis.
+
+- El NDVI mide vigor de la vegetacion y no identifica la causa: un valor bajo no implica plaga ni enfermedad. No asumas una causa a partir del NDVI.
+
+- Si el NDVI contradice lo que cuenta el productor, mencionalo explicitamente.
+
+- Si el dato tiene mas de 10 dias o hay mucha nubosidad, avisa que puede estar desactualizado y agrega "imagen satelital reciente del lote" a la informacion faltante.
+
+- Considera la etapa del cultivo: un NDVI bajo es esperable en siembra o emergencia.
+
 INSTRUCCIONES PARA PREGUNTAS DE SEGUIMIENTO:
 
 - No repitas preguntas que ya aparecen en el historial.
@@ -167,6 +179,8 @@ Genera una evaluacion final basada en el historial completo y el contexto docume
 HISTORIAL COMPLETO:
 
 {all_info}
+
+Si el historial incluye un bloque [ESTADO DEL LOTE] (NDVI satelital), citalo como contexto, aclara que el NDVI no identifica la causa de un valor bajo, menciona si contradice lo que cuenta el productor y avisa si el dato tiene mas de 10 dias.
 
 CONTEXTO DOCUMENTAL:
 

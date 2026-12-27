@@ -205,6 +205,31 @@ CREATE TABLE IF NOT EXISTS recetas_agronomicas (
     pdf_path         TEXT,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS lotes(
+    id SERIAL PRIMARY KEY,
+    tenant_id INTEGER NOT NULL REFERENCES tenants(id),
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    nombre TEXT NOT NULL,
+    cultivo TEXT,
+    etapa TEXT,
+    geojson JSONB NOT NULL,
+    area_ha DOUBLE PRECISION NOT NULL,
+    centroide_lat DOUBLE PRECISION NOT NULL,
+    centroide_lon DOUBLE PRECISION NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS ndvi_diario(
+    id BIGSERIAL PRIMARY KEY,
+    lote_id BIGINT NOT NULL REFERENCES lotes(id) ON DELETE CASCADE,
+    fecha DATE NOT NULL,
+    item_ids TEXT[] NOT NULL DEFAULT '{}',
+    ndvi_medio DOUBLE PRECISION,
+    p10 DOUBLE PRECISION,
+    p90 DOUBLE PRECISION,
+    pct_valido DOUBLE PRECISION,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT uq_ndvi_diario_lote_fecha UNIQUE (lote_id, fecha)
+);
 INSERT INTO tenant_branding (tenant_id)
 SELECT id
 FROM tenants
@@ -246,7 +271,8 @@ ALTER TABLE evaluaciones_finales ADD COLUMN IF NOT EXISTS tenant_id INTEGER REFE
 ALTER TABLE evaluaciones_finales ADD COLUMN IF NOT EXISTS abstuvo BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE metricas_seguridad   ADD COLUMN IF NOT EXISTS tenant_id INTEGER REFERENCES tenants(id);
 ALTER TABLE api_keys             ADD COLUMN IF NOT EXISTS tenant_id INTEGER REFERENCES tenants(id);
-
+ALTER TABLE lotes
+ADD COLUMN IF NOT EXISTS ndvi_actualizado_at TIMESTAMPTZ;
 -- La view va DESPUES de los ALTER TABLE para que tenant_id ya exista en metricas_seguridad
 CREATE OR REPLACE VIEW historial_consultas AS
 SELECT
@@ -286,3 +312,5 @@ CREATE INDEX IF NOT EXISTS idx_recetas_agronomicas_tenant
     ON recetas_agronomicas(tenant_id);
 CREATE INDEX IF NOT EXISTS idx_recetas_agronomicas_consulta
     ON recetas_agronomicas(consulta_id);
+CREATE INDEX IF NOT EXISTS idx_ndvi_diario_lote_fecha
+ON ndvi_diario(lote_id, fecha DESC)
