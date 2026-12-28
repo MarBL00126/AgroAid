@@ -38,7 +38,7 @@ DEMO_TENANTS = [
             "primary_color": "#16a34a",
             "accent_color": "#15803d",
             "logo_url": "",
-            "footer_text": "Acopio Demo — AgroSafety",
+            "footer_text": "Acopio Demo — AgroAid",
         },
     },
     {
@@ -52,7 +52,7 @@ DEMO_TENANTS = [
             "primary_color": "#0284c7",
             "accent_color": "#0369a1",
             "logo_url": "",
-            "footer_text": "Veterinaria Demo — AgroSafety",
+            "footer_text": "Veterinaria Demo — AgroAid",
         },
     },
     {
@@ -66,7 +66,7 @@ DEMO_TENANTS = [
             "primary_color": "#7c3aed",
             "accent_color": "#6d28d9",
             "logo_url": "",
-            "footer_text": "Municipio Demo — AgroSafety",
+            "footer_text": "Municipio Demo — AgroAid",
         },
     },
 ]

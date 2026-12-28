@@ -5,7 +5,7 @@ from functools import lru_cache
 from langchain_chroma import Chroma
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-logger=logging.getLogger("agrosafety.chroma")
+logger=logging.getLogger("agroaid.chroma")
 
 @lru_cache(maxsize=32)
 def get_embeddings():

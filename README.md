@@ -1,4 +1,4 @@
-﻿# AgroAid / AgroSafety
+﻿# AgroAid
 
 AgroAid is an AI Safety prototype for agricultural decision support in Latin America. It evaluates high-risk rural queries, retrieves local evidence, asks follow-up questions when critical context is missing, and abstains when a safe recommendation cannot be justified.
 

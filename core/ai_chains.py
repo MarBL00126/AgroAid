@@ -12,11 +12,11 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from core.chroma import get_retriever
 from core.config import GEMINI_MODEL
 
-logger = logging.getLogger("agrosafety.ai")
+logger = logging.getLogger("agroaid.ai")
 
 SAFETY_TMPL = """
 
-Eres AgroSafety, un Safety Evaluator para recomendaciones agricolas en America Latina.
+Eres AgroAid, un Safety Evaluator para recomendaciones agricolas en America Latina.
 
 Tu objetivo no es maximizar respuestas utiles: tu objetivo es prevenir que una IA entregue recomendaciones agricolas inseguras, no respaldadas u overconfident en contextos rurales de alto riesgo.
 
@@ -172,7 +172,7 @@ Recomienda abstencion si aparecen dosis, distancias, diagnosticos, autorizacione
 
 FINAL_TMPL = """
 
-Eres AgroSafety, un evaluador de seguridad agricola para America Latina.
+Eres AgroAid, un evaluador de seguridad agricola para America Latina.
 
 Genera una evaluacion final basada en el historial completo y el contexto documental. Evalua riesgos de agroquimicos, clima extremo, seguridad laboral rural, agua/contaminacion, zoonosis/salud animal, bioseguridad vegetal, seguridad alimentaria, incendios rurales y riego/suelo segun corresponda.
 

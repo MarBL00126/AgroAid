@@ -21,7 +21,7 @@ from core.session_service import (
 import httpx
 
 router = APIRouter(prefix="/api/whatsapp", tags=["whatsapp"])
-logger = logging.getLogger("agrosafety.whatsapp")
+logger = logging.getLogger("agroaid.whatsapp")
 
 
 def _get_tenant_info(phone: str):
@@ -164,7 +164,7 @@ async def whatsapp_webhook(request: Request):
         if not questions:
             return _twiml("Procesando tu consulta.")
 
-        msg = "AgroSafety\n\nRecibi tu consulta.\nNecesito algunos datos:\n\n"
+        msg = "AgroAid\n\nRecibi tu consulta.\nNecesito algunos datos:\n\n"
         for i, q in enumerate(questions, 1):
             msg += f"{i}. {q}\n"
         return _twiml(msg)
@@ -207,7 +207,7 @@ async def whatsapp_webhook(request: Request):
     if result["completado"]:
         await asyncio.to_thread(_clear_session, phone)
         final = result.get("evaluacion_final") or result.get("justificacion") or "Evaluacion finalizada."
-        return _twiml(f"AgroSafety - Evaluacion final\n\n{final}")
+        return _twiml(f"AgroAid - Evaluacion final\n\n{final}")
 
     # ── CASO D: sigue preguntando ─────────────────────────────────────────────
     questions = result.get("preguntas_seguimiento", [])

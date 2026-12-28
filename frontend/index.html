@@ -783,7 +783,7 @@ async function descargarPDF(cid) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `agrosafety_diagnostico_${cid}.pdf`;
+    a.download = `agroaid_diagnostico_${cid}.pdf`;
     a.click();
     URL.revokeObjectURL(url);
   } catch (e) {

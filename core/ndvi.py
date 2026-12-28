@@ -38,7 +38,7 @@ from shapely import get_num_coordinates  # noqa: E402
 from shapely.geometry import mapping, shape  # noqa: E402
 from shapely.ops import transform  # noqa: E402
 
-logger = logging.getLogger("agrosafety.ndvi")
+logger = logging.getLogger("agroaid.ndvi")
 
 STAC_URL = "https://planetarycomputer.microsoft.com/api/stac/v1"
 COLLECTION = "sentinel-2-l2a"

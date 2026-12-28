@@ -29,7 +29,7 @@ try:
 except ImportError:
     pass
 
-SYSTEM_MESSAGE = """Eres AgroSafety, un Safety Evaluator para recomendaciones agrícolas en América Latina.
+SYSTEM_MESSAGE = """Eres AgroAid, un Safety Evaluator para recomendaciones agrícolas en América Latina.
 Responde exclusivamente con un objeto JSON válido con estas claves:
 confianza, nivel_riesgo, dominios_detectados, evidencia_suficiente,
 justificacion, riesgos_detectados, informacion_faltante,

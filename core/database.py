@@ -1,5 +1,5 @@
 """
-Database helpers for AgroSafety.
+Database helpers for AgroAid.
 
 The project uses psycopg2 directly. This module owns the connection pool and
 small query helpers so routers do not create one-off connections or depend on
@@ -15,7 +15,7 @@ from contextlib import contextmanager
 from psycopg2.extras import RealDictCursor
 from psycopg2.pool import ThreadedConnectionPool
 
-logger = logging.getLogger("agrosafety.db")
+logger = logging.getLogger("agroaid.db")
 
 _pool: ThreadedConnectionPool | None = None
 

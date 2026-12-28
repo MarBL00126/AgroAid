@@ -9,7 +9,7 @@ from fastapi import HTTPException
 
 from core.database import db_exec, get_conn, get_tenant_id
 
-logger = logging.getLogger("agrosafety.consulta_repo")
+logger = logging.getLogger("agroaid.consulta_repo")
 
 
 def crear_consulta(

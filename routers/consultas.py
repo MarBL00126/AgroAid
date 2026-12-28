@@ -53,7 +53,7 @@ from core.session_service import (
     to_response,
 )
 
-logger = logging.getLogger("agrosafety.consultas")
+logger = logging.getLogger("agroaid.consultas")
 
 router = APIRouter(
     prefix="/api/consulta",
@@ -388,7 +388,7 @@ async def descargar_pdf_consulta(
     )
 
     filename = (
-        f"agrosafety_diagnostico_"
+        f"agroaid_diagnostico_"
         f"{consulta_id}.pdf"
     )
 

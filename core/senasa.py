@@ -9,7 +9,7 @@ import httpx
 from bs4 import BeautifulSoup
 
 
-logger = logging.getLogger("agrosafety.senasa")
+logger = logging.getLogger("agroaid.senasa")
 
 # Public Vademecum SENASA — no auth required, returns full HTML table.
 VADEMECUM_URL = "https://aps2.senasa.gov.ar/vademecum/app/publico/formulados"
@@ -31,7 +31,7 @@ def _norm(texto: str) -> str:
 
 def _fetch_catalog_sync() -> list[dict]:
     """Downloads and parses the full Vademecum table. Runs in a thread."""
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; AgroSafety/1.0; +https://agrosafety.app)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; AgroAid/1.0; +https://agroaid.app)"}
     try:
         with httpx.Client(timeout=30.0, follow_redirects=True, headers=headers) as client:
             resp = client.get(VADEMECUM_URL)

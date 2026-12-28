@@ -39,7 +39,7 @@ def build_pdf_bytes(
         topMargin=1.5 * cm,
         bottomMargin=1.5 * cm,
         title=(
-            f"AgroSafety diagnostico "
+            f"AgroAid diagnostico "
             f"{session.consulta_id}"
         ),
     )
@@ -108,7 +108,7 @@ def build_pdf_bytes(
 
     story.append(
         Paragraph(
-            "AgroSafety - Diagnostico de Seguridad Agricola",
+            "AgroAid - Diagnostico de Seguridad Agricola",
             styles["Title"],
         )
     )
@@ -509,7 +509,7 @@ def build_pdf_bytes(
 
     story.append(
         Paragraph(
-            "Aviso: AgroSafety no reemplaza a "
+            "Aviso: AgroAid no reemplaza a "
             "profesionales habilitados ni autoridades "
             "sanitarias, fitosanitarias, ambientales "
             "o de emergencia.",

@@ -37,7 +37,7 @@ from core.senasa import buscar_fitosanitario
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 
-logger = logging.getLogger("agrosafety.session_service")
+logger = logging.getLogger("agroaid.session_service")
 
 
 @dataclass

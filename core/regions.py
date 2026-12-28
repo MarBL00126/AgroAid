@@ -14,7 +14,7 @@ from functools import lru_cache
 
 from core.config import BASE_DIR
 
-logger = logging.getLogger("agrosafety.regions")
+logger = logging.getLogger("agroaid.regions")
 
 
 def _strip_accents(text: str) -> str:

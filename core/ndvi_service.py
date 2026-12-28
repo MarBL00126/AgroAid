@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 
 from core import ndvi, lotes_repo
 
-logger = logging.getLogger("agrosafety.ndvi_service")
+logger = logging.getLogger("agroaid.ndvi_service")
 
 CACHE_REFRESH_HOURS = 12
 STALE_DATA_DAYS = 5

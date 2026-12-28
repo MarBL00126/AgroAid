@@ -1,4 +1,4 @@
-# AgroAid / AgroSafety — Python dependencies
+# AgroAid — Python dependencies
 # Python 3.10+
 
 # ── Web framework ─────────────────────────────────────────────────────────────

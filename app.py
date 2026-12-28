@@ -1,6 +1,6 @@
 """
-AgroSafety API
-==============
+AgroAid API
+===========
 
 Hackathon Global South AI Safety 2026 | Track Latinoamérica
 
@@ -80,7 +80,7 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s - %(message)s",
 )
 
-logger = logging.getLogger("agrosafety")
+logger = logging.getLogger("agroaid")
 
 
 # ── Startup ───────────────────────────────────────────────────────────────────
@@ -119,7 +119,7 @@ def _sync_init() -> None:
     if init_ai():
 
         logger.info(
-            "AgroSafety API lista"
+            "AgroAid API lista"
         )
 
 
@@ -136,14 +136,14 @@ async def lifespan(app: FastAPI):
     close_pool()
 
     logger.info(
-        "AgroSafety API apagada"
+        "AgroAid API apagada"
     )
 
 
 # ── FastAPI app ───────────────────────────────────────────────────────────────
 
 app = FastAPI(
-    title="AgroSafety API",
+    title="AgroAid API",
     description=(
         "Sistema de evaluacion integral "
         "de seguridad agricola con AI Safety"
@@ -216,7 +216,7 @@ async def root():
         )
 
     return {
-        "status": "AgroSafety API running",
+        "status": "AgroAid API running",
         "frontend": (
             "frontend/index.html "
             "not found"
@@ -328,7 +328,7 @@ def custom_openapi():
 
     openapi_schema = get_openapi(
 
-        title="AgroSafety API",
+        title="AgroAid API",
 
         version="1.0.0",
 

@@ -1,4 +1,4 @@
--- AgroSafety / AgroAid - PostgreSQL schema
+-- AgroAid - PostgreSQL schema
 -- Idempotente: se puede volver a correr sin riesgo.
 
 CREATE TABLE IF NOT EXISTS tenants (
@@ -151,7 +151,7 @@ CREATE TABLE IF NOT EXISTS tenant_branding (
     primary_color TEXT NOT NULL DEFAULT '#16a34a',
     accent_color  TEXT NOT NULL DEFAULT '#15803d',
     app_name      TEXT NOT NULL DEFAULT 'AgroAid',
-    footer_text   TEXT NOT NULL DEFAULT 'AgroSafety - Hackathon Global South AI Safety 2026'
+    footer_text   TEXT NOT NULL DEFAULT 'AgroAid - Hackathon Global South AI Safety 2026'
 );
 CREATE TABLE IF NOT EXISTS eventos_fitosanitarios (
     id           SERIAL PRIMARY KEY,
@@ -273,6 +273,11 @@ ALTER TABLE metricas_seguridad   ADD COLUMN IF NOT EXISTS tenant_id INTEGER REFE
 ALTER TABLE api_keys             ADD COLUMN IF NOT EXISTS tenant_id INTEGER REFERENCES tenants(id);
 ALTER TABLE lotes
 ADD COLUMN IF NOT EXISTS ndvi_actualizado_at TIMESTAMPTZ;
+ALTER TABLE tenant_branding
+    ALTER COLUMN footer_text SET DEFAULT 'AgroAid - Hackathon Global South AI Safety 2026';
+UPDATE tenant_branding
+    SET footer_text = REPLACE(footer_text, 'AgroSafety', 'AgroAid')
+    WHERE footer_text LIKE '%AgroSafety%';
 -- La view va DESPUES de los ALTER TABLE para que tenant_id ya exista en metricas_seguridad
 CREATE OR REPLACE VIEW historial_consultas AS
 SELECT
